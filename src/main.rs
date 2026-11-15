@@ -13,21 +13,12 @@ use crossterm::{
 };
 use ratatui::{Terminal, prelude::CrosstermBackend};
 use run::run_app;
-use std::{error::Error, io};
+use std::{error::Error, io, mem::DropGuard};
 
 mod app;
 mod conf;
 mod run;
 mod ui;
-
-/// Undoes what `main` set up. Runs on normal exit, on `?` and while unwinding a panic.
-struct TerminalGuard;
-
-impl Drop for TerminalGuard {
-	fn drop(&mut self) {
-		restore_terminal();
-	}
-}
 
 fn restore_terminal() {
 	// Errors ignored: the guard also runs during unwinding, where there is nowhere to report to.
@@ -57,10 +48,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 	enable_raw_mode()?;
 	execute!(stderr, EnterAlternateScreen, EnableMouseCapture)?;
-	let _guard = TerminalGuard;
 
 	let backend = CrosstermBackend::new(stderr);
 	let mut terminal = Terminal::new(backend)?;
+	let _guard = DropGuard::new((), |()| restore_terminal());
 
 	run_app(&mut terminal, &mut app)?;
 
