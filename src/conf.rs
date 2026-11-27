@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use config::{Config as ConfigBuilder, ConfigError, File, FileFormat};
+use config::{Config as ConfigBuilder, File, FileFormat};
 use serde::{Deserialize, Serialize};
 use std::{fs, path::PathBuf};
 
@@ -47,26 +47,28 @@ impl Config {
 			Self::gen_config()?;
 		}
 
-		Ok(Self::build(path)?)
+		Self::build(path)
 	}
 
-	fn replace_tilde(&mut self) {
-		if let Some(home) = dirs::home_dir() {
-			self.path = self.path.to_string_lossy().replace('~', &home.to_string_lossy()).into();
-		}
+	fn replace_tilde(&mut self) -> anyhow::Result<()> {
+		let path_str = self.path.to_string_lossy();
+		let canon_path = dunce::canonicalize(shellexpand::tilde(&path_str).as_ref())?;
+		self.path = canon_path;
+
+		Ok(())
 	}
 
 	fn get_app_data_dir() -> Option<PathBuf> {
 		Some(dirs::config_dir()?.join(APP_NAME))
 	}
 
-	fn build(path: PathBuf) -> Result<Self, ConfigError> {
+	fn build(path: PathBuf) -> anyhow::Result<Self> {
 		let mut build: Self = ConfigBuilder::builder()
 			.add_source(File::from(path).format(FileFormat::Toml))
 			.build()?
 			.try_deserialize()?;
 
-		build.replace_tilde();
+		build.replace_tilde()?;
 		Ok(build)
 	}
 }
@@ -86,14 +88,12 @@ mod test_config {
 
 	#[test]
 	fn rep_tilde() {
-		if let Some(home) = dirs::home_dir() {
-			let mut conf = Config {
-				path: "~/Downloads".into(),
-				..Default::default()
-			};
-			conf.replace_tilde();
-			// println!("{}, {}", conf.path.display(), home.join("Downloads").display());
-			assert_eq!(conf.path, home.join("Downloads"))
-		}
+		let home = dirs::home_dir().unwrap();
+		let mut conf = Config {
+			path: "~/Downloads".into(),
+			..Default::default()
+		};
+		conf.replace_tilde().unwrap();
+		assert_eq!(conf.path, home.join("Downloads"))
 	}
 }
