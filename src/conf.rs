@@ -1,4 +1,4 @@
-use anyhow::{Context, Result};
+use anyhow::{Context as _, Result};
 use config::{Config as ConfigBuilder, File, FileFormat};
 use serde::{Deserialize, Serialize};
 use std::{fs, path::PathBuf};
@@ -20,7 +20,7 @@ pub struct Fields {
 }
 
 impl Config {
-	pub fn new(path: PathBuf, fields: Fields) -> Self {
+	pub const fn new(path: PathBuf, fields: Fields) -> Self {
 		Self { path, fields }
 	}
 
@@ -31,7 +31,7 @@ impl Config {
 			fs::create_dir_all(&dir).context("Failed create config dirs")?;
 		}
 
-		let conf = toml::to_string_pretty(&Config::default()).context("Failed to parse configuration.")?;
+		let conf = toml::to_string_pretty(&Self::default()).context("Failed to parse configuration.")?;
 		fs::write(dir.join(CONFIG_FILE), conf).context("Failed write config.")?;
 
 		Ok(())

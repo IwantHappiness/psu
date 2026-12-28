@@ -8,7 +8,7 @@ use crossterm::{
 	cursor,
 	event::{DisableMouseCapture, EnableMouseCapture},
 	execute,
-	style::Stylize,
+	style::Stylize as _,
 	terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
 use ratatui::{Terminal, prelude::CrosstermBackend};

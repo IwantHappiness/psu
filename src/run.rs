@@ -1,13 +1,13 @@
 use super::{
-	app::{App, CurrentScreen, Data, InputMode, Kind},
+	app::{App, CurrentScreen, Data as _, InputMode, Kind},
 	ui::ui,
 };
 use crossterm::event::{self, Event, KeyCode};
 use ratatui::{Terminal, prelude::Backend};
-use std::error::Error;
-use tui_input::backend::crossterm::EventHandler;
+use core::error::Error;
+use tui_input::backend::crossterm::EventHandler as _;
 
-pub fn run_app<B: Backend + 'static>(terminal: &mut Terminal<B>, app: &mut App) -> anyhow::Result<(), Box<dyn Error>> {
+pub fn run_app<B>(terminal: &mut Terminal<B>, app: &mut App) -> anyhow::Result<(), Box<dyn Error>> where B: Backend + 'static {
 	loop {
 		terminal.draw(|frame| ui(frame, app))?;
 

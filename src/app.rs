@@ -1,6 +1,6 @@
 use crate::{conf::Config, ui::TableColors};
-use anyhow::{Context, Result};
-use clipboard::{ClipboardContext, ClipboardProvider};
+use anyhow::{Context as _, Result};
+use clipboard::{ClipboardContext, ClipboardProvider as _};
 use csv::Writer;
 use ratatui::{
 	style::palette::tailwind,
@@ -20,7 +20,7 @@ pub const PASSWORD_FILE: &str = "psu.csv";
 pub const TEMP_FILE: &str = "psu.csv.temp";
 pub const ITEM_HEIGHT: usize = 3;
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub enum CurrentScreen {
 	#[default]
 	Main,
@@ -29,14 +29,14 @@ pub enum CurrentScreen {
 	Help,
 }
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub enum Kind {
 	#[default]
 	Add,
 	Edit,
 }
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub enum InputMode {
 	#[default]
 	Service,
@@ -77,7 +77,7 @@ pub struct App {
 
 impl App {
 	pub fn new(config: Config) -> Self {
-		let items = App::read(config.path.join(PASSWORD_FILE)).unwrap_or_default();
+		let items = Self::read(config.path.join(PASSWORD_FILE)).unwrap_or_default();
 
 		Self {
 			config,
@@ -98,7 +98,7 @@ impl App {
 		self.current_screen = CurrentScreen::Error;
 	}
 
-	pub fn next_row(&mut self) {
+	pub const fn next_row(&mut self) {
 		let i = match self.table.table_state.selected() {
 			Some(i) => {
 				if i >= self.items.len() - 1 {
@@ -113,7 +113,7 @@ impl App {
 		self.table.scroll_state = self.table.scroll_state.position(i * ITEM_HEIGHT);
 	}
 
-	pub fn previous_row(&mut self) {
+	pub const fn previous_row(&mut self) {
 		let i = match self.table.table_state.selected() {
 			Some(i) => {
 				if i == 0 {
@@ -128,7 +128,7 @@ impl App {
 		self.table.scroll_state = self.table.scroll_state.position(i * ITEM_HEIGHT);
 	}
 
-	pub fn next_input_mode(&mut self) {
+	pub const fn next_input_mode(&mut self) {
 		self.input_mode = match self.input_mode {
 			InputMode::Login => InputMode::Password,
 			InputMode::Password => InputMode::Service,
@@ -136,7 +136,7 @@ impl App {
 		};
 	}
 
-	pub fn prev_input_mode(&mut self) {
+	pub const fn prev_input_mode(&mut self) {
 		self.input_mode = match self.input_mode {
 			InputMode::Login => InputMode::Service,
 			InputMode::Password => InputMode::Login,
@@ -190,7 +190,7 @@ impl App {
 		Ok(())
 	}
 
-	pub fn read<T: AsRef<Path>>(path: T) -> anyhow::Result<Vec<Password>> {
+	pub fn read<T>(path: T) -> anyhow::Result<Vec<Password>> where T: AsRef<Path> {
 		let mut wtr = csv::Reader::from_path(&path)
 			.map_err(|e| anyhow::anyhow!("failed to open {:?}: {e}", path.as_ref().display()))?;
 		let vec: Vec<Password> = wtr.deserialize::<Password>().flatten().collect();
@@ -251,14 +251,14 @@ impl App {
 	}
 }
 
-fn get_writer<T: AsRef<Path>>(path: T) -> Result<Writer<File>> {
+fn get_writer<T>(path: T) -> Result<Writer<File>> where T: AsRef<Path> {
 	Ok(csv::WriterBuilder::new()
 		.delimiter(b',')
 		.quote_style(csv::QuoteStyle::NonNumeric)
 		.from_writer(std::fs::OpenOptions::new().create(true).append(true).open(path)?))
 }
 
-fn create_csv_file<T: AsRef<Path>>(path: T) -> Result<()> {
+fn create_csv_file<T>(path: T) -> Result<()> where T: AsRef<Path> {
 	let mut wtr = get_writer(path)?;
 	wtr.write_record(["Service", "Login", "Password"])?;
 	wtr.flush()?;
@@ -290,7 +290,7 @@ impl UserInput {
 		[self.service(), self.login(), self.password()]
 	}
 
-	pub fn from_array<T: AsRef<str>>(value: impl Borrow<[T; 3]>) -> Self {
+	pub fn from_array<T>(value: impl Borrow<[T; 3]>) -> Self where T: AsRef<str> {
 		let value = value.borrow();
 		Self {
 			service: value[0].as_ref().into(),
@@ -323,7 +323,7 @@ pub struct Password {
 }
 
 impl Password {
-	pub fn new<T: AsRef<str>>(service: T, login: T, password: T) -> Self {
+	pub fn new<T>(service: T, login: T, password: T) -> Self where T: AsRef<str> {
 		Self {
 			service: service.as_ref().into(),
 			login: login.as_ref().into(),
@@ -337,7 +337,7 @@ impl Password {
 }
 
 impl Display for Password {
-	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
 		write!(f, "{}   {}   {}", self.service, self.login, self.password)
 	}
 }

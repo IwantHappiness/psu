@@ -2,7 +2,7 @@ use super::app::{App, CurrentScreen, Data, ITEM_HEIGHT, InputMode};
 use ratatui::{
 	Frame,
 	layout::{Constraint, Direction, Layout, Margin, Rect},
-	style::{Color, Modifier, Style, Stylize, palette::tailwind},
+	style::{Color, Modifier, Style, Stylize as _, palette::tailwind},
 	text::Text,
 	widgets::{
 		Block, BorderType, Borders, Cell, Clear, HighlightSpacing, Paragraph, Row, Scrollbar, ScrollbarOrientation,
@@ -11,9 +11,9 @@ use ratatui::{
 };
 use unicode_width::UnicodeWidthStr;
 
-const BAR_SYMBOL: &str = " █ ";
-const SCROLLBAR_BEGIN_SYMBOL: &str = "▲";
-const SCROLLBAR_END_SYMBOL: &str = "▼";
+const BAR_SYMBOL: &str = " \u{2588} ";
+const SCROLLBAR_BEGIN_SYMBOL: &str = "\u{25b2}";
+const SCROLLBAR_END_SYMBOL: &str = "\u{25bc}";
 const INFO_TEXT: [&str; 1] =
 	["(Esc) quit | (n) new password | (Enter) send password | (d) delete password | (m) modify password | (?) help"];
 const HELP_TEXT: [&str; 15] = [
@@ -28,10 +28,10 @@ const HELP_TEXT: [&str; 15] = [
 	"(P) - copy row",
 	"\n",
 	"--- Navigation ---",
-	"(↑, k) - move up ",
-	"(↓, j) - move down",
-	"(←, h) - move left ",
-	"(→, l) - move right",
+	"(\u{2191}, k) - move up ",
+	"(\u{2193}, j) - move down",
+	"(\u{2190}, h) - move left ",
+	"(\u{2192}, l) - move right",
 ];
 
 #[derive(Default)]
@@ -289,7 +289,7 @@ fn render_error(app: &mut App, frame: &mut Frame) {
 	render_scrollbar(frame, scrollbar_area, &mut app.error_scrollbar);
 }
 
-fn constraint_len_calculator<T: Data>(items: &[T]) -> (u16, u16, u16) {
+fn constraint_len_calculator<T>(items: &[T]) -> (u16, u16, u16) where T: Data {
 	let mut service_len = 0usize;
 	let mut login_len = 0usize;
 	let mut password_len = 0usize;
